@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Topshiriqlar{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('student_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholarim</span>
+    </a>
+    <a href="{{ url_for('student_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomatim</span>
+    </a>
+    <a href="{{ url_for('student_assignments') }}" class="nav-item active">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('student_report') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobot</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📚 Topshiriqlar</h1>
+
+{% for a in assignments %}
+<div class="assignment-card">
+    <h4>{{ a.title }}</h4>
+    <div class="meta">
+        {{ a.subject_name }} | {{ a.class_name }}
+        | Muddat: {% if a.deadline %}{{ a.deadline }}{% else %}Muddatsiz{% endif %}
+        | Yaratilgan: {{ a.created_at }}
+    </div>
+    <div class="description">{{ a.description or "Tavsif yo'q" }}</div>
+    
+    {% if a.id in submitted_ids %}
+        {% for sub in submissions if sub.assignment_id == a.id %}
+        <div style="background:#f0fff4;padding:12px;border-radius:8px;margin:8px 0;">
+            <p style="color:#22543d;font-weight:600;">&#10003; Topshirilgan ({{ sub.submitted_at }})</p>
+            {% if sub.grade %}
+            <p>Baho: <span class="grade-badge grade-{{ sub.grade }}">{{ sub.grade }}</span></p>
+            {% endif %}
+            {% if sub.comment %}
+            <p style="color:#555;">Izoh: {{ sub.comment }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+    <button class="btn btn-success btn-sm" onclick="openModal('submitModal{{ a.id }}')">Topshirish</button>
+    {% endif %}
+</div>
+
+<div id="submitModal{{ a.id }}" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('submitModal{{ a.id }}')">&times;</button>
+        <h2>Topshiriqni topshirish: {{ a.title }}</h2>
+        <form method="POST" action="{{ url_for('submit_assignment', assignment_id=a.id) }}">
+            <div class="form-group">
+                <label>Javobingiz</label>
+                <textarea name="content" rows="6" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Yuborish</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<p style="color:#888;">Hali topshiriqlar yo'q</p>
+{% endfor %}
+{% endblock %}

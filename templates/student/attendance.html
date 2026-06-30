@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Davomatim{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('student_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholarim</span>
+    </a>
+    <a href="{{ url_for('student_attendance') }}" class="nav-item active">
+        <span class="icon">📋</span><span>Davomatim</span>
+    </a>
+    <a href="{{ url_for('student_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('student_report') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobot</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📋 Davomatim</h1>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr><th>Fan</th><th>Sana</th><th>Holati</th></tr>
+        </thead>
+        <tbody>
+            {% for a in attendance %}
+            <tr>
+                <td>{{ a.subject_name }}</td>
+                <td>{{ a.date }}</td>
+                <td><span class="status-{{ a.status }}">{{ a.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center;color:#888;">Hali davomat ma'lumotlari yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

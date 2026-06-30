@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Davomat{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('teacher_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholash</span>
+    </a>
+    <a href="{{ url_for('teacher_attendance') }}" class="nav-item active">
+        <span class="icon">📋</span><span>Davomat</span>
+    </a>
+    <a href="{{ url_for('teacher_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('teacher_reports') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobotlar</span>
+    </a>
+    <div style="border-top:1px solid #e8e8e8;margin:8px 16px;padding-top:8px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Boshqarish</div>
+    <a href="{{ url_for('manage_students') }}" class="nav-item">
+        <span class="icon">👨‍🎓</span><span>O'quvchilar</span>
+    </a>
+    <a href="{{ url_for('manage_classes') }}" class="nav-item">
+        <span class="icon">🏫</span><span>Sinflar</span>
+    </a>
+    <a href="{{ url_for('manage_subjects') }}" class="nav-item">
+        <span class="icon">📖</span><span>Fanlar</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📋 Davomat</h1>
+
+<div class="filter-form">
+    <div class="form-group">
+        <label>Sinf</label>
+        <select name="class_id" onchange="window.location.href='?class_id='+this.value">
+            <option value="">Sinfni tanlang</option>
+            {% for c in classes %}
+            <option value="{{ c.id }}" {% if selected_class == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Fan</label>
+        <select name="subject_id" onchange="window.location.href='?class_id={{ selected_class }}&subject_id='+this.value">
+            <option value="">Fanni tanlang</option>
+            {% for s in subjects %}
+            <option value="{{ s.id }}" {% if selected_subject == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn-success btn-sm" onclick="openModal('addAttendanceModal')">+ Davomat belgilash</button>
+</div>
+
+{% if attendance %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>O'quvchi</th>
+                <th>Fan</th>
+                <th>Sana</th>
+                <th>Holati</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in attendance %}
+            <tr>
+                <td>{{ a.student_name }}</td>
+                <td>{{ a.subject_name }}</td>
+                <td>{{ a.date }}</td>
+                <td><span class="status-{{ a.status }}">{{ a.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% elif selected_class and selected_subject %}
+<p style="color:#888;">Davomat ma'lumotlari topilmadi</p>
+{% elif not selected_class %}
+<p style="color:#888;">Sinf va fanni tanlang</p>
+{% endif %}
+
+<div id="addAttendanceModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('addAttendanceModal')">&times;</button>
+        <h2>Davomat belgilash</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>O'quvchi</label>
+                <select name="student_id" required>
+                    <option value="">O'quvchini tanlang</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}">{{ s.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fan</label>
+                <select name="subject_id" required>
+                    {% for s in subjects %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sana</label>
+                <input type="date" name="date" value="{{ now().strftime('%Y-%m-%d') }}" required>
+            </div>
+            <div class="form-group">
+                <label>Holati</label>
+                <select name="status" required>
+                    <option value="present">Qatnashdi</option>
+                    <option value="absent">Kelmadi</option>
+                    <option value="late">Kechikdi</option>
+                    <option value="excused">Uzrli</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Saqlash</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

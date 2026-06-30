@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Profil{% endblock %}
+{% block sidebar %}
+    {% if session.role == 'teacher' or session.role == 'admin' %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('teacher_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholash</span>
+    </a>
+    <a href="{{ url_for('teacher_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomat</span>
+    </a>
+    <a href="{{ url_for('teacher_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('teacher_reports') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobotlar</span>
+    </a>
+    <div style="border-top:1px solid #e8e8e8;margin:8px 16px;padding-top:8px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Boshqarish</div>
+    <a href="{{ url_for('manage_students') }}" class="nav-item">
+        <span class="icon">👨‍🎓</span><span>O'quvchilar</span>
+    </a>
+    <a href="{{ url_for('manage_classes') }}" class="nav-item">
+        <span class="icon">🏫</span><span>Sinflar</span>
+    </a>
+    <a href="{{ url_for('manage_subjects') }}" class="nav-item">
+        <span class="icon">📖</span><span>Fanlar</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item active">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('student_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholarim</span>
+    </a>
+    <a href="{{ url_for('student_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomatim</span>
+    </a>
+    <a href="{{ url_for('student_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('student_report') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobot</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item active">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">⚙️ Profil <span>sozlamalari</span></h1>
+
+<div style="max-width:500px;">
+    <div class="report-section">
+        <h3>Shaxsiy ma'lumotlar</h3>
+        <form method="POST">
+            <div class="form-group">
+                <label>F.I.O</label>
+                <input type="text" name="full_name" value="{{ user.full_name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Login</label>
+                <input type="text" value="{{ user.username }}" disabled style="background:#f5f5f5;cursor:not-allowed;">
+                <small style="color:#888;">Loginni o'zgartirib bo'lmaydi</small>
+            </div>
+            <div class="form-group">
+                <label>Rol</label>
+                <input type="text" value="{{ user.role|capitalize }}" disabled style="background:#f5f5f5;cursor:not-allowed;">
+            </div>
+            <hr style="border:none;border-top:1px solid #e8e8e8;margin:20px 0;">
+            <h4 style="margin-bottom:16px;">Yangi parol (agar o'zgartirmoqchi bo'lsangiz)</h4>
+            <div class="form-group">
+                <label>Yangi parol</label>
+                <input type="text" name="password" placeholder="Bo'sh qoldirsangiz parol o'zgarmaydi">
+            </div>
+            <button type="submit" class="btn btn-primary">Saqlash</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

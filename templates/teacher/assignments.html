@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Topshiriqlar{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('teacher_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholash</span>
+    </a>
+    <a href="{{ url_for('teacher_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomat</span>
+    </a>
+    <a href="{{ url_for('teacher_assignments') }}" class="nav-item active">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('teacher_reports') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobotlar</span>
+    </a>
+    <div style="border-top:1px solid #e8e8e8;margin:8px 16px;padding-top:8px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Boshqarish</div>
+    <a href="{{ url_for('manage_students') }}" class="nav-item">
+        <span class="icon">👨‍🎓</span><span>O'quvchilar</span>
+    </a>
+    <a href="{{ url_for('manage_classes') }}" class="nav-item">
+        <span class="icon">🏫</span><span>Sinflar</span>
+    </a>
+    <a href="{{ url_for('manage_subjects') }}" class="nav-item">
+        <span class="icon">📖</span><span>Fanlar</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📚 Topshiriqlar</h1>
+
+<button class="btn btn-success" onclick="openModal('addAssignmentModal')" style="margin-bottom:20px;">+ Yangi topshiriq</button>
+
+{% for a in assignments %}
+<div class="assignment-card">
+    <h4>{{ a.title }}</h4>
+    <div class="meta">
+        {{ a.subject_name }} | {{ a.class_name }}
+        | Muddat: {% if a.deadline %}{{ a.deadline }}{% else %}Muddatsiz{% endif %}
+        | Yaratilgan: {{ a.created_at }}
+    </div>
+    <div class="description">{{ a.description or "Tavsif yo'q" }}</div>
+    <a href="{{ url_for('assignment_detail', id=a.id) }}" class="btn btn-info btn-sm">Batafsil</a>
+</div>
+{% else %}
+<p style="color:#888;">Hali topshiriqlar yo'q</p>
+{% endfor %}
+
+<div id="addAssignmentModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('addAssignmentModal')">&times;</button>
+        <h2>Yangi topshiriq</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>Sinf</label>
+                <select name="class_id" required>
+                    {% for c in classes %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fan</label>
+                <select name="subject_id" required>
+                    {% for s in subjects %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Topshiriq nomi</label>
+                <input type="text" name="title" required>
+            </div>
+            <div class="form-group">
+                <label>Tavsif</label>
+                <textarea name="description" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Muddat</label>
+                <input type="date" name="deadline">
+            </div>
+            <button type="submit" class="btn btn-primary">Yaratish</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

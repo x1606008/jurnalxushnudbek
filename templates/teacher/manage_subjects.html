@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Fanlarni boshqarish{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('teacher_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholash</span>
+    </a>
+    <a href="{{ url_for('teacher_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomat</span>
+    </a>
+    <a href="{{ url_for('teacher_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('teacher_reports') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobotlar</span>
+    </a>
+    <div style="border-top:1px solid #e8e8e8;margin:8px 16px;padding-top:8px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Boshqarish</div>
+    <a href="{{ url_for('manage_students') }}" class="nav-item">
+        <span class="icon">👨‍🎓</span><span>O'quvchilar</span>
+    </a>
+    <a href="{{ url_for('manage_classes') }}" class="nav-item">
+        <span class="icon">🏫</span><span>Sinflar</span>
+    </a>
+    <a href="{{ url_for('manage_subjects') }}" class="nav-item active">
+        <span class="icon">📖</span><span>Fanlar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📖 Fanlarni <span>boshqarish</span></h1>
+
+<button class="btn btn-success" onclick="openModal('addSubjectModal')" style="margin-bottom:20px;">+ Yangi fan qo'shish</button>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fan nomi</th>
+                <th>Sinf</th>
+                <th>Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in subjects %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.class_name }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm" onclick='editSubject({{ (s.id, s.name, s.class_id)|tojson }})'>Tahrirlash</button>
+                    <button class="btn btn-danger btn-sm" onclick='deleteSubject({{ (s.id, s.name)|tojson }})'>O'chirish</button>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align:center;color:#888;">Hali fanlar yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="addSubjectModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('addSubjectModal')">&times;</button>
+        <h2>Yangi fan qo'shish</h2>
+        <form method="POST">
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Fan nomi</label>
+                <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>Sinf</label>
+                <select name="class_id" required>
+                    {% for c in classes %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Qo'shish</button>
+        </form>
+    </div>
+</div>
+
+<div id="editSubjectModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal('editSubjectModal')">&times;</button>
+        <h2>Fanni tahrirlash</h2>
+        <form method="POST">
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="subject_id" id="editSubjectId">
+            <div class="form-group">
+                <label>Fan nomi</label>
+                <input type="text" name="name" id="editSubjectName" required>
+            </div>
+            <div class="form-group">
+                <label>Sinf</label>
+                <select name="class_id" id="editSubjectClass" required>
+                    {% for c in classes %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Saqlash</button>
+        </form>
+    </div>
+</div>
+
+<form id="deleteForm" method="POST" style="display:none;">
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="subject_id" id="deleteSubjectId">
+</form>
+
+<script>
+function editSubject(data) {
+    document.getElementById('editSubjectId').value = data[0];
+    document.getElementById('editSubjectName').value = data[1];
+    document.getElementById('editSubjectClass').value = data[2];
+    openModal('editSubjectModal');
+}
+
+function deleteSubject(data) {
+    if (confirm("Rostdan ham " + data[1] + " ni o'chirmoqchimisiz? Barcha baholar va topshiriqlar ham o'chadi.")) {
+        document.getElementById('deleteSubjectId').value = data[0];
+        document.getElementById('deleteForm').submit();
+    }
+}
+</script>
+{% endblock %}

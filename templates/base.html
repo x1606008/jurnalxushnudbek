@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Jurnal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="logo">📚 Jurnal</a>
+            <div class="user-info">
+                <button class="dark-toggle" onclick="toggleDarkMode()" id="darkToggle">🌙</button>
+                <a href="{{ url_for('profile') }}" style="color:var(--text-secondary);text-decoration:none;font-weight:500;">{{ session.full_name }}</a>
+                <span class="role-badge">{{ session.role|capitalize }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Chiqish</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <nav class="sidebar">
+            {% block sidebar %}{% endblock %}
+        </nav>
+
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Hisobot{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('student_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholarim</span>
+    </a>
+    <a href="{{ url_for('student_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomatim</span>
+    </a>
+    <a href="{{ url_for('student_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('student_report') }}" class="nav-item active">
+        <span class="icon">📈</span><span>Hisobot</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📈 Mening hisobotim</h1>
+
+{% for item in report_data %}
+<div class="report-section">
+    <h3>{{ item.subject }}</h3>
+    <div class="report-stat">
+        <div class="stat-box">
+            <div class="number">{{ item.avg_grade }}</div>
+            <div class="label">O'rtacha bal</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ item.grades_count }}</div>
+            <div class="label">Baholar soni</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ item.attendance.get('present', 0) }}</div>
+            <div class="label">Qatnashgan</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ item.attendance.get('absent', 0) }}</div>
+            <div class="label">Kelmagan</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<p style="color:#888;">Hali hisobot ma'lumotlari yo'q</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}O'quvchi kabineti{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item active">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('student_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholarim</span>
+    </a>
+    <a href="{{ url_for('student_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomatim</span>
+    </a>
+    <a href="{{ url_for('student_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('student_report') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobot</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Boshqaruv <span>paneli</span></h1>
+
+<div class="cards">
+    <div class="card">
+        <div class="card-icon">📝</div>
+        <div class="card-number">{{ grades|length }}</div>
+        <div class="card-label">Baholarim</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-number">{{ attendance|length }}</div>
+        <div class="card-label">Davomat yozuvlari</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">📚</div>
+        <div class="card-number">{{ assignments|length }}</div>
+        <div class="card-label">Topshiriqlar</div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h3>Oxirgi baholar</h3>
+        <a href="{{ url_for('student_grades') }}" class="btn btn-info btn-sm">Barchasi</a>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Fan</th><th>Baho</th><th>Sana</th><th>Izoh</th></tr>
+        </thead>
+        <tbody>
+            {% for g in grades %}
+            <tr>
+                <td>{{ g.subject_name }}</td>
+                <td><span class="grade-badge grade-{{ g.grade }}">{{ g.grade }}</span></td>
+                <td>{{ g.date }}</td>
+                <td>{{ g.comment or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align:center;color:#888;">Hali baholar yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h3>Oxirgi davomat</h3>
+        <a href="{{ url_for('student_attendance') }}" class="btn btn-info btn-sm">Barchasi</a>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Fan</th><th>Sana</th><th>Holati</th></tr>
+        </thead>
+        <tbody>
+            {% for a in attendance %}
+            <tr>
+                <td>{{ a.subject_name }}</td>
+                <td>{{ a.date }}</td>
+                <td><span class="status-{{ a.status }}">{{ a.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center;color:#888;">Hali davomat ma'lumotlari yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

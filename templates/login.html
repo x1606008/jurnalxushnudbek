@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal - Tizimga kirish</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-box">
+        <h1>📚 Jurnal</h1>
+        <p class="subtitle">Maktab elektron jurnal tizimi</p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <label>Login</label>
+                <input type="text" name="username" placeholder="Loginingizni kiriting" required>
+            </div>
+            <div class="form-group">
+                <label>Parol</label>
+                <input type="password" name="password" placeholder="Parolingizni kiriting" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Kirish</button>
+        </form>
+        
+
+    </div>
+</body>
+</html>

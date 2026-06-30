@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Hisobotlar{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('teacher_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholash</span>
+    </a>
+    <a href="{{ url_for('teacher_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomat</span>
+    </a>
+    <a href="{{ url_for('teacher_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('teacher_reports') }}" class="nav-item active">
+        <span class="icon">📈</span><span>Hisobotlar</span>
+    </a>
+    <div style="border-top:1px solid #e8e8e8;margin:8px 16px;padding-top:8px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Boshqarish</div>
+    <a href="{{ url_for('manage_students') }}" class="nav-item">
+        <span class="icon">👨‍🎓</span><span>O'quvchilar</span>
+    </a>
+    <a href="{{ url_for('manage_classes') }}" class="nav-item">
+        <span class="icon">🏫</span><span>Sinflar</span>
+    </a>
+    <a href="{{ url_for('manage_subjects') }}" class="nav-item">
+        <span class="icon">📖</span><span>Fanlar</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📈 Hisobotlar</h1>
+
+<div class="filter-form">
+    <div class="form-group">
+        <label>Sinf</label>
+        <select onchange="window.location.href='?class_id='+this.value+'&subject_id={{ selected_subject }}&student_id={{ selected_student }}'">
+            <option value="">Sinfni tanlang</option>
+            {% for c in classes %}
+            <option value="{{ c.id }}" {% if selected_class == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Fan</label>
+        <select onchange="window.location.href='?class_id={{ selected_class }}&subject_id='+this.value+'&student_id={{ selected_student }}'">
+            <option value="">Fanni tanlang</option>
+            {% for s in subjects %}
+            <option value="{{ s.id }}" {% if selected_subject == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>O'quvchi</label>
+        <select onchange="window.location.href='?class_id={{ selected_class }}&subject_id={{ selected_subject }}&student_id='+this.value">
+            <option value="">O'quvchini tanlang</option>
+            {% for s in students %}
+            <option value="{{ s.id }}" {% if selected_student == s.id|string %}selected{% endif %}>{{ s.full_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+{% if student_info %}
+<div class="report-section">
+    <h3>O'quvchi: {{ student_info.full_name }}</h3>
+    
+    {% set total_grades = grade_report|length %}
+    {% set total_attendance = attendance_report|length %}
+    {% set total_assignments = assignment_report|length %}
+    {% set sum_grades = grade_report|map(attribute='grade')|sum %}
+    
+    <div class="report-stat">
+        <div class="stat-box">
+            <div class="number">{{ total_grades }}</div>
+            <div class="label">Baholar soni</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ "%.1f"|format(sum_grades / total_grades) if total_grades > 0 else '0' }}</div>
+            <div class="label">O'rtacha bal</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ total_attendance }}</div>
+            <div class="label">Davomat yozuvlari</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ total_assignments }}</div>
+            <div class="label">Topshiriqlar</div>
+        </div>
+    </div>
+</div>
+
+{% if grade_report %}
+<div class="report-section">
+    <h3>Baholar</h3>
+    <table>
+        <thead>
+            <tr><th>Fan</th><th>Baho</th><th>Sana</th><th>Izoh</th></tr>
+        </thead>
+        <tbody>
+            {% for g in grade_report %}
+            <tr>
+                <td>{{ g.subject_name }}</td>
+                <td><span class="grade-badge grade-{{ g.grade }}">{{ g.grade }}</span></td>
+                <td>{{ g.date }}</td>
+                <td>{{ g.comment or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if attendance_report %}
+<div class="report-section">
+    <h3>Davomat</h3>
+    <table>
+        <thead>
+            <tr><th>Fan</th><th>Sana</th><th>Holati</th></tr>
+        </thead>
+        <tbody>
+            {% for a in attendance_report %}
+            <tr>
+                <td>{{ a.subject_name }}</td>
+                <td>{{ a.date }}</td>
+                <td><span class="status-{{ a.status }}">{{ a.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if assignment_report %}
+<div class="report-section">
+    <h3>Topshiriqlar</h3>
+    <table>
+        <thead>
+            <tr><th>Topshiriq</th><th>Fan</th><th>Topshirilgan</th><th>Baho</th></tr>
+        </thead>
+        <tbody>
+            {% for a in assignment_report %}
+            <tr>
+                <td>{{ a.assignment_title }}</td>
+                <td>{{ a.subject_name }}</td>
+                <td>{{ a.submitted_at }}</td>
+                <td>
+                    {% if a.grade %}
+                    <span class="grade-badge grade-{{ a.grade }}">{{ a.grade }}</span>
+                    {% else %}
+                    <span style="color:#888;">Baholanmagan</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% elif selected_class and selected_subject %}
+<p style="color:#888;">Hisobot ko'rish uchun o'quvchini tanlang</p>
+{% else %}
+<p style="color:#888;">Hisobot ko'rish uchun sinf, fan va o'quvchini tanlang</p>
+{% endif %}
+{% endblock %}

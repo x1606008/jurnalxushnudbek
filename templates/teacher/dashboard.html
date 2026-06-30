@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}O'qituvchi kabineti{% endblock %}
+{% block sidebar %}
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item active">
+        <span class="icon">📊</span><span>Boshqaruv paneli</span>
+    </a>
+    <a href="{{ url_for('teacher_grades') }}" class="nav-item">
+        <span class="icon">📝</span><span>Baholash</span>
+    </a>
+    <a href="{{ url_for('teacher_attendance') }}" class="nav-item">
+        <span class="icon">📋</span><span>Davomat</span>
+    </a>
+    <a href="{{ url_for('teacher_assignments') }}" class="nav-item">
+        <span class="icon">📚</span><span>Topshiriqlar</span>
+    </a>
+    <a href="{{ url_for('teacher_reports') }}" class="nav-item">
+        <span class="icon">📈</span><span>Hisobotlar</span>
+    </a>
+    <div style="border-top:1px solid #e8e8e8;margin:8px 16px;padding-top:8px;font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Boshqarish</div>
+    <a href="{{ url_for('manage_students') }}" class="nav-item">
+        <span class="icon">👨‍🎓</span><span>O'quvchilar</span>
+    </a>
+    <a href="{{ url_for('manage_classes') }}" class="nav-item">
+        <span class="icon">🏫</span><span>Sinflar</span>
+    </a>
+    <a href="{{ url_for('manage_subjects') }}" class="nav-item">
+        <span class="icon">📖</span><span>Fanlar</span>
+    </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">
+        <span class="icon">⚙️</span><span>Sozlamalar</span>
+    </a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Boshqaruv <span>paneli</span></h1>
+
+<div class="cards">
+    <div class="card">
+        <div class="card-icon">👨‍🏫</div>
+        <div class="card-number">{{ classes|length }}</div>
+        <div class="card-label">Sinflarim</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">📖</div>
+        <div class="card-number">{{ subjects|length }}</div>
+        <div class="card-label">Fanlarim</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">📚</div>
+        <div class="card-number">{{ assignments|length }}</div>
+        <div class="card-label">Topshiriqlar</div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h3>Oxirgi topshiriqlar</h3>
+        <a href="{{ url_for('teacher_assignments') }}" class="btn btn-info btn-sm">Barchasi</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Topshiriq</th>
+                <th>Sinf</th>
+                <th>Fan</th>
+                <th>Muddat</th>
+                <th>Amal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments[:5] %}
+            <tr>
+                <td>{{ a.title }}</td>
+                <td>{{ a.class_name }}</td>
+                <td>{{ a.subject_name }}</td>
+                <td>{{ a.deadline or "Muddatsiz" }}</td>
+                <td><a href="{{ url_for('assignment_detail', id=a.id) }}" class="btn btn-info btn-sm">Ko'rish</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center;color:#888;">Hali topshiriqlar yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
